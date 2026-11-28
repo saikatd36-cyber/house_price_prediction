@@ -15,7 +15,7 @@ saves it, and serves predictions through a CLI and a Streamlit web app.
 
 ## Project structure
 ```
-house-price-predictor/
+house_price_prediction/
 ├── app.py               # Streamlit web app
 ├── src/
 │   ├── data.py          # data loading / synthetic generator
@@ -28,15 +28,30 @@ house-price-predictor/
 └── requirements.txt
 ```
 
+## Dataset
+The default dataset is **California Housing** (20,640 rows, 8 features). Each row is a
+neighborhood, and the target is the median house value in units of $100,000.
+
+| Feature | Meaning |
+|---------|---------|
+| MedInc | Median household income (in $10,000s) |
+| HouseAge | Median age of houses in the area (years) |
+| AveRooms | Average number of rooms per household |
+| AveBedrms | Average number of bedrooms per household |
+| Population | Number of people living in the block group |
+| AveOccup | Average number of people per household |
+| Latitude | North-south location in California |
+| Longitude | East-west location in California |
+
 ## Quick start
 ```bash
-git clone https://github.com/<your-username>/house-price-predictor.git
-cd house-price-predictor
+git clone https://github.com/saikatd36-cyber/house_price_prediction.git
+cd house_price_prediction
 python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
 python -m src.train                  # train on California Housing
-streamlit run app.py                 # launch the web app
+python -m streamlit run app.py       # launch the web app
 ```
 
 ### Other ways to train
@@ -48,7 +63,7 @@ Your CSV only needs a numeric target column; all other numeric columns are used 
 
 ### Predict from the command line
 ```bash
-python -m src.predict --input '{"area_sqft": 2200, "bedrooms": 3, "bathrooms": 2}'
+python -m src.predict --input '{"MedInc": 5.0, "HouseAge": 20}'
 ```
 Missing features default to the dataset median.
 
@@ -58,14 +73,15 @@ pytest
 ```
 
 ## Results
-Run training to see your own numbers. Example on the synthetic dataset:
+Trained on the California Housing dataset (80/20 train-test split, 5-fold CV for model selection):
 
 | Metric | Value |
 |--------|-------|
-| R²     | ~0.97 |
-| MAE    | ~18.5k |
+| Best model | Random Forest |
+| R² | 0.806 |
+| MAE | 0.327 (≈ $32,700) |
+| RMSE | 0.504 |
 
-(On California Housing, Gradient Boosting typically wins with R² ≈ 0.80.)
 Plots are saved to `reports/`.
 
 ## Ideas to extend
